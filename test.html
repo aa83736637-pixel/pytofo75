@@ -1,0 +1,1110 @@
+
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحليل عقود الخيارات وتطبيقاتها الاستثمارية | Options Analytics Platform</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Google Fonts: Cairo & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#060913',
+                            900: '#0c1324',
+                            850: '#121b33',
+                            800: '#192544',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #060913;
+            color: #f8fafc;
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: rgba(12, 19, 36, 0.84);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 15px 40px -12px rgba(0, 0, 0, 0.8);
+        }
+        .glass-header {
+            background: rgba(6, 9, 19, 0.88);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        /* Custom Range Sliders */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #f59e0b;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.75);
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #1e293b;
+            border-radius: 999px;
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #34d399 0%, #fbbf24 55%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- Background Ambient Glows -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div class="absolute -top-40 right-1/4 w-[30rem] h-[30rem] bg-emerald-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/3 -left-32 w-[28rem] h-[28rem] bg-amber-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 right-10 w-[26rem] h-[26rem] bg-sky-500/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- STICKY TOP NAVIGATION BAR                                 -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-50 glass-header">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+            <!-- Brand Logo -->
+            <a href="#hero" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-emerald-400 via-amber-400 to-amber-500 flex items-center justify-center text-navy-950 font-black shadow-lg shadow-amber-500/20 group-hover:scale-105 transition">
+                    <i data-lucide="candlestick-chart" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="text-sm sm:text-lg font-extrabold text-white block leading-tight">
+                        تحليل <span class="text-amber-400">عقود الخيارات</span>
+                    </span>
+                    <span class="text-[11px] text-slate-400 hidden sm:block">منصة التسعير الكمي والتطبيقات الاستثمارية</span>
+                </div>
+            </a>
+
+            <!-- Desktop Navigation Links -->
+            <nav class="hidden lg:flex items-center gap-7 text-xs font-bold text-slate-300">
+                <a href="#basics" class="hover:text-emerald-400 transition">أساسيات العقود</a>
+                <a href="#simulator" class="hover:text-amber-400 transition">محاكي بلاك-شولز و Greeks</a>
+                <a href="#strategies" class="hover:text-sky-400 transition">التطبيقات والاستراتيجيات</a>
+            </nav>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2.5">
+                <a href="#simulator" class="hidden sm:inline-flex px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-xs items-center gap-1.5 transition">
+                    <i data-lucide="calculator" class="w-4 h-4"></i>
+                    <span>المحاكي الفوري</span>
+                </a>
+                <button onclick="openSourceModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-extrabold text-xs flex items-center gap-1.5 shadow-lg shadow-amber-500/20 transition">
+                    <i data-lucide="code-2" class="w-4 h-4"></i>
+                    <span>عرض ونسخ الكود</span>
+                </button>
+                <!-- Mobile Menu Toggle -->
+                <button onclick="toggleMobileNav()" class="lg:hidden p-2 rounded-xl bg-navy-850 border border-slate-700 text-slate-300">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Nav -->
+        <div id="mobileNav" class="hidden lg:hidden px-4 pb-4 pt-2 border-t border-slate-800 bg-navy-950 space-y-2 text-xs font-bold">
+            <a href="#basics" onclick="toggleMobileNav()" class="block py-2 px-3 rounded-lg hover:bg-navy-850 text-slate-200">1. أساسيات عقود الخيارات</a>
+            <a href="#simulator" onclick="toggleMobileNav()" class="block py-2 px-3 rounded-lg hover:bg-navy-850 text-amber-400">2. محاكي بلاك-شولز ومؤشرات Greeks</a>
+            <a href="#strategies" onclick="toggleMobileNav()" class="block py-2 px-3 rounded-lg hover:bg-navy-850 text-emerald-400">3. التطبيقات والاستراتيجيات الاستثمارية</a>
+        </div>
+    </header>
+
+    <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-20">
+
+        <!-- ========================================================= -->
+        <!-- 1. HERO SECTION                                           -->
+        <!-- ========================================================= -->
+        <section id="hero" class="pt-2 sm:pt-6">
+            <div class="glass-card rounded-3xl p-6 sm:p-10 lg:p-12 relative overflow-hidden">
+                <div class="grid lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                            التحليل الكمي للمشتقات المالية وإدارة المحافظ
+                        </div>
+                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight">
+                            تحليل <span class="gradient-text">عقود الخيارات</span> وتطبيقاتها الاستثمارية
+                        </h1>
+                        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+                            منصة تحليلية تفاعلية متكاملة لفهم آليات تسعير عقود الخيارات (Options Contracts)، وقياس حساسيتها عبر نموذج <strong class="text-amber-400">بلاك-شولز (Black-Scholes)</strong> ومؤشرات <strong class="text-emerald-400">اليونانيات (Greeks)</strong>، وتطبيق استراتيجيات التحوط وتوليد الدخل والمضاربة الذكية.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-3 pt-2">
+                            <a href="#simulator" class="px-6 py-3.5 rounded-2xl bg-gradient-to-l from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-navy-950 font-black text-sm flex items-center gap-2 shadow-xl shadow-amber-500/20 transition">
+                                <i data-lucide="sliders" class="w-4 h-4"></i>
+                                <span>ابدأ المحاكاة الآن</span>
+                            </a>
+                            <a href="#strategies" class="px-6 py-3.5 rounded-2xl bg-navy-850 hover:bg-navy-800 border border-slate-700 text-white font-bold text-sm flex items-center gap-2 transition">
+                                <i data-lucide="layers" class="w-4 h-4 text-emerald-400"></i>
+                                <span>استكشف الاستراتيجيات الاستثمارية</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Right Hero Quick Metrics Summary -->
+                    <div class="lg:col-span-5 grid grid-cols-2 gap-3.5">
+                        <div class="p-4 sm:p-5 rounded-2xl bg-navy-950/90 border border-emerald-500/25 space-y-2">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                                <i data-lucide="trending-up" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-sm font-extrabold text-white">خيار الشراء (Call)</h3>
+                            <p class="text-xs text-slate-400 leading-relaxed">حق الشراء بسعر ثابت مع ربح مفتوح وخسارة محدودة بالعلاوة.</p>
+                        </div>
+                        <div class="p-4 sm:p-5 rounded-2xl bg-navy-950/90 border border-rose-500/25 space-y-2">
+                            <div class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center">
+                                <i data-lucide="trending-down" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-sm font-extrabold text-white">خيار البيع (Put)</h3>
+                            <p class="text-xs text-slate-400 leading-relaxed">حق البيع بسعر ثابت للتحوط من الهبوط أو الربح من تراجع السوق.</p>
+                        </div>
+                        <div class="p-4 sm:p-5 rounded-2xl bg-navy-950/90 border border-amber-500/25 space-y-2">
+                            <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                                <i data-lucide="sigma" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-sm font-extrabold text-white">نموذج Black-Scholes</h3>
+                            <p class="text-xs text-slate-400 leading-relaxed">حساب السعر العادل ومؤشرات Delta و Gamma و Theta و Vega لحظياً.</p>
+                        </div>
+                        <div class="p-4 sm:p-5 rounded-2xl bg-navy-950/90 border border-sky-500/25 space-y-2">
+                            <div class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center">
+                                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="text-sm font-extrabold text-white">4 تطبيقات استثمارية</h3>
+                            <p class="text-xs text-slate-400 leading-relaxed">رسوم بيانية تفاعلية للتحوط والدخل والتذبذب وفروق الأسعار.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2. ANALYTICAL BASICS OF OPTIONS CONTRACTS                 -->
+        <!-- ========================================================= -->
+        <section id="basics" class="space-y-8">
+            <div class="space-y-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+                    القسم الأول — المفاهيم الهيكلية والتحليلية
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white">أساسيات عقود الخيارات وعناصرها الرئيسية</h2>
+                <p class="text-sm text-slate-400 max-w-3xl">
+                    عقد الخيار (Option Contract) هو أداة مالية مشتقة تمنح المشتري <strong>الحق وليس الإلزام</strong> في شراء أو بيع أصل أساسي بسعر متفق عليه مسبقاً خلال فترة محددة مقابل دفع علاوة (Premium).
+                </p>
+            </div>
+
+            <!-- Call vs Put Cards with Numerical Examples -->
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Call Option Card -->
+                <div class="glass-card rounded-2xl p-6 border-t-4 border-t-emerald-500 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                                <i data-lucide="arrow-up-right" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-extrabold text-white">خيار الشراء (Call Option)</h3>
+                                <span class="text-xs text-emerald-400 font-bold">توقعات صعودية (Bullish)</span>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 text-xs font-mono font-bold">Payoff = Max(0, S - K) - P</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        يمنح حامل العقد الحق في <strong>شراء</strong> الأصل الأساسي بسعر التنفيذ (K) قبل أو عند تاريخ الانتهاء. يحقق المشتري ربحاً عندما يرتفع سعر السوق (S) فوق مجموع سعر التنفيذ والعلاوة.
+                    </p>
+                    <div class="p-4 rounded-xl bg-navy-950 border border-slate-800 space-y-2 text-xs">
+                        <div class="font-extrabold text-amber-400 flex items-center gap-1.5">
+                            <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+                            <span>مثال رقمي توضيحي:</span>
+                        </div>
+                        <p class="text-slate-300 leading-relaxed">
+                            اشتريت عقد Call على سهم بسعر تنفيذ <strong class="text-white">$100</strong> وعلاوة <strong class="text-amber-400">$5</strong> (نقطة التعادل = <strong class="text-emerald-400">$105</strong>).
+                            <br>• إذا ارتفع السهم إلى <strong>$120</strong>: صافي الربح = (120 - 100) - 5 = <strong class="text-emerald-400">+$15 للسهم</strong>.
+                            <br>• إذا هبط السهم إلى <strong>$85</strong>: لا تنفذ العقد، وتقتصر خسارتك على العلاوة المدفوعة <strong class="text-rose-400">-$5 فقط</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Put Option Card -->
+                <div class="glass-card rounded-2xl p-6 border-t-4 border-t-rose-500 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center">
+                                <i data-lucide="arrow-down-right" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-extrabold text-white">خيار البيع (Put Option)</h3>
+                                <span class="text-xs text-rose-400 font-bold">توقعات هبوطية / تحوط (Bearish)</span>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-lg bg-rose-500/10 text-rose-300 text-xs font-mono font-bold">Payoff = Max(0, K - S) - P</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        يمنح حامل العقد الحق في <strong>بيع</strong> الأصل الأساسي بسعر التنفيذ (K) قبل أو عند تاريخ الانتهاء. يُستخدم للربح من انخفاض الأسعار أو كأداة تأمين لحماية المحافظ الاستثمارية.
+                    </p>
+                    <div class="p-4 rounded-xl bg-navy-950 border border-slate-800 space-y-2 text-xs">
+                        <div class="font-extrabold text-amber-400 flex items-center gap-1.5">
+                            <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+                            <span>مثال رقمي توضيحي:</span>
+                        </div>
+                        <p class="text-slate-300 leading-relaxed">
+                            اشتريت عقد Put على سهم بسعر تنفيذ <strong class="text-white">$100</strong> وعلاوة <strong class="text-amber-400">$4</strong> (نقطة التعادل = <strong class="text-emerald-400">$96</strong>).
+                            <br>• إذا انخفض السهم إلى <strong>$80</strong>: صافي الربح = (100 - 80) - 4 = <strong class="text-emerald-400">+$16 للسهم</strong>.
+                            <br>• إذا ارتفع السهم إلى <strong>$115</strong>: لا تنفذ العقد، وتقتصر خسارتك على العلاوة المدفوعة <strong class="text-rose-400">-$4 فقط</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Core Elements Grid -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-card rounded-2xl p-5 space-y-2">
+                    <span class="text-xs font-bold text-amber-400">01. سعر التنفيذ (Strike Price - K)</span>
+                    <h4 class="text-base font-extrabold text-white">السعر المرجعي للصفقة</h4>
+                    <p class="text-xs text-slate-400 leading-relaxed">السعر المحدد مسبقاً في العقد الذي يحق للمشتري شراء الأصل به (في Call) أو بيعه به (في Put) بغض النظر عن سعر السوق الحالي.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-5 space-y-2">
+                    <span class="text-xs font-bold text-emerald-400">02. العلاوة (Option Premium)</span>
+                    <h4 class="text-base font-extrabold text-white">تكلفة شراء الحق</h4>
+                    <p class="text-xs text-slate-400 leading-relaxed">المبلغ الذي يدفعه المشتري لبائع العقد (Writer) مقابل الحصول على الخيار، ويتكون من <strong>القيمة الجوهرية + القيمة الزمنية</strong>.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-5 space-y-2">
+                    <span class="text-xs font-bold text-sky-400">03. تاريخ الانتهاء (Expiration - T)</span>
+                    <h4 class="text-base font-extrabold text-white">الأفق الزمني للعقد</h4>
+                    <p class="text-xs text-slate-400 leading-relaxed">آخر موعد لممارسة الحق؛ في الخيار <strong>الأمريكي</strong> يُنفذ في أي وقت حتى الانتهاء، وفي <strong>الأوروبي</strong> يُنفذ يوم الانتهاء فقط.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-5 space-y-2">
+                    <span class="text-xs font-bold text-purple-400">04. حالات الربحية (Moneyness)</span>
+                    <h4 class="text-base font-extrabold text-white">ITM / ATM / OTM</h4>
+                    <p class="text-xs text-slate-400 leading-relaxed"><strong>ITM:</strong> العقد داخل الربح وله قيمة جوهرية. <strong>ATM:</strong> سعر السوق يساوي سعر التنفيذ. <strong>OTM:</strong> خارج الربح وقيمته زمنية فقط.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3. INTERACTIVE BLACK-SCHOLES & GREEKS SIMULATOR           -->
+        <!-- ========================================================= -->
+        <section id="simulator" class="space-y-6 pt-4">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold">
+                        القسم الثاني — التسعير الكمي وتحليل الحساسية
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-white mt-2">
+                        محاكي نموذج بلاك-شولز (Black-Scholes) ومؤشرات Greeks
+                    </h2>
+                </div>
+
+                <!-- Option Type & Position Switcher -->
+                <div class="flex flex-wrap items-center gap-2 bg-navy-900 p-1.5 rounded-2xl border border-slate-800">
+                    <button onclick="setSimOptionType('call')" id="btn-sim-call" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-navy-950 transition">
+                        خيار شراء (Call)
+                    </button>
+                    <button onclick="setSimOptionType('put')" id="btn-sim-put" class="px-4 py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white transition">
+                        خيار بيع (Put)
+                    </button>
+                    <div class="h-5 w-px bg-slate-700 mx-1"></div>
+                    <button onclick="setSimSide('long')" id="btn-sim-long" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-navy-950 transition">
+                        مشتري (Long)
+                    </button>
+                    <button onclick="setSimSide('short')" id="btn-sim-short" class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white transition">
+                        بائع (Short)
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-6">
+                <!-- Sliders Control Panel -->
+                <div class="lg:col-span-4 glass-card rounded-2xl p-6 space-y-5">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-amber-400"></i>
+                            متغيرات التسعير الخمسة
+                        </h3>
+                        <button onclick="resetSimulator()" class="text-xs text-slate-400 hover:text-amber-400 underline">إعادة ضبط</button>
+                    </div>
+
+                    <!-- Spot Price (S) -->
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1.5">
+                            <span class="text-slate-300">سعر الأصل الحالي (Spot - S)</span>
+                            <span id="val-s" class="text-emerald-400 text-sm">$100.00</span>
+                        </div>
+                        <input type="range" id="in-s" min="60" max="150" step="1" value="100" oninput="updateSimulator()">
+                    </div>
+
+                    <!-- Strike Price (K) -->
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1.5">
+                            <span class="text-slate-300">سعر التنفيذ (Strike - K)</span>
+                            <span id="val-k" class="text-amber-400 text-sm">$100.00</span>
+                        </div>
+                        <input type="range" id="in-k" min="60" max="150" step="1" value="100" oninput="updateSimulator()">
+                    </div>
+
+                    <!-- Days to Expiration (T) -->
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1.5">
+                            <span class="text-slate-300">المدة المتبقية للانتهاء (أيام)</span>
+                            <span id="val-t" class="text-sky-400 text-sm">45 يوم</span>
+                        </div>
+                        <input type="range" id="in-t" min="1" max="365" step="1" value="45" oninput="updateSimulator()">
+                    </div>
+
+                    <!-- Implied Volatility (Sigma) -->
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1.5">
+                            <span class="text-slate-300">التذبذب الضمني (Volatility - σ)</span>
+                            <span id="val-v" class="text-purple-400 text-sm">25%</span>
+                        </div>
+                        <input type="range" id="in-v" min="5" max="90" step="1" value="25" oninput="updateSimulator()">
+                    </div>
+
+                    <!-- Risk-Free Rate (r) -->
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1.5">
+                            <span class="text-slate-300">معدل الفائدة الخالي من المخاطر (r)</span>
+                            <span id="val-r" class="text-slate-200 text-sm">5.0%</span>
+                        </div>
+                        <input type="range" id="in-r" min="0" max="15" step="0.5" value="5" oninput="updateSimulator()">
+                    </div>
+
+                    <!-- Fair Value Highlight Box -->
+                    <div class="p-4 rounded-2xl bg-gradient-to-br from-navy-950 to-navy-850 border border-amber-500/30 flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-slate-400 block">القيمة العادلة للعقد (Fair Price)</span>
+                            <span id="res-moneyness" class="text-[11px] font-bold text-emerald-400">At-The-Money (ATM)</span>
+                        </div>
+                        <div class="text-left">
+                            <span id="res-price" class="text-2xl sm:text-3xl font-black text-amber-400">$3.76</span>
+                            <span class="text-[10px] text-slate-400 block">لكل سهم ($376 للعقد)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Greeks Cards + Real-time Payoff Chart -->
+                <div class="lg:col-span-8 space-y-5">
+                    <!-- 4 Greeks KPI Strip -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                        <div class="glass-card rounded-2xl p-4 border-r-4 border-r-emerald-400">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-400">Delta (Δ)</span>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300">حساسية السعر</span>
+                            </div>
+                            <span id="res-delta" class="text-xl font-black text-white block mt-1">0.542</span>
+                            <span class="text-[10px] text-slate-400">تغير العقد لكل $1 بالسهم</span>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-4 border-r-4 border-r-sky-400">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-400">Gamma (Γ)</span>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-300">تسارع دلتا</span>
+                            </div>
+                            <span id="res-gamma" class="text-xl font-black text-white block mt-1">0.045</span>
+                            <span class="text-[10px] text-slate-400">معدل تغير دلتا اللحظي</span>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-4 border-r-4 border-r-rose-400">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-400">Theta (Θ)</span>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-300">تآكل الزمن</span>
+                            </div>
+                            <span id="res-theta" class="text-xl font-black text-rose-400 block mt-1">-0.048</span>
+                            <span class="text-[10px] text-slate-400">التغير اليومي في القيمة</span>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-4 border-r-4 border-r-purple-400">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-400">Vega (ν)</span>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-300">حساسية التذبذب</span>
+                            </div>
+                            <span id="res-vega" class="text-xl font-black text-white block mt-1">0.139</span>
+                            <span class="text-[10px] text-slate-400">لكل 1% تغير بالتذبذب</span>
+                        </div>
+                    </div>
+
+                    <!-- Payoff Diagram Card -->
+                    <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-base font-extrabold text-white">منحنى المكاسب والخسائر اللحظي (Payoff & P&L Diagram)</h3>
+                                <p class="text-xs text-slate-400">مقارنة صافي الربح/الخسارة عند الانتهاء (T=0) مع القيمة الحالية قبل الانتهاء (لعقد قياسي = 100 سهم)</p>
+                            </div>
+                            <div class="flex items-center gap-3 text-xs">
+                                <span class="px-3 py-1 rounded-lg bg-navy-950 border border-slate-800 text-amber-400 font-bold">
+                                    نقطة التعادل: <strong id="sim-breakeven">$103.76</strong>
+                                </span>
+                                <span class="px-3 py-1 rounded-lg bg-navy-950 border border-slate-800 text-rose-400 font-bold">
+                                    أقصى خسارة: <strong id="sim-maxloss">-$376</strong>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="relative w-full h-[300px] sm:h-[330px]">
+                            <canvas id="simulatorPayoffChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 4. PRACTICAL INVESTMENT STRATEGIES & CHARTS               -->
+        <!-- ========================================================= -->
+        <section id="strategies" class="space-y-8 pt-4 pb-10">
+            <div class="space-y-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-400 text-xs font-bold">
+                    القسم الثالث — التطبيقات العملية في إدارة المحافظ
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white">التطبيقات والاستراتيجيات الاستثمارية لعقود الخيارات</h2>
+                <p class="text-sm text-slate-400 max-w-3xl">
+                    تتفاعل الرسوم البيانية التفاعلية لكل استراتيجية أدناه مع معطيات سعر التنفيذ وعلاوة الخيار في المحاكي، لتوضيح مناطق الربح (الأخضر) ومناطق الخسارة (الأحمر) ونقاط التعادل بدقة.
+                </p>
+            </div>
+
+            <!-- 2x2 Strategy Cards Grid -->
+            <div class="grid md:grid-cols-2 gap-6">
+
+                <!-- Strategy 1: Protective Put -->
+                <div class="glass-card rounded-2xl p-6 border-t-4 border-t-emerald-500 flex flex-col justify-between space-y-5">
+                    <div class="space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] font-bold text-emerald-400 uppercase">1. التحوط وإدارة المخاطر (Hedging)</span>
+                                <h3 class="text-lg sm:text-xl font-extrabold text-white">استراتيجية التحوط الوقائي (Protective Put)</h3>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-xs font-bold whitespace-nowrap">تأمين المحفظة</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            <strong>متى تُستخدم؟</strong> عندما تمتلك أسهماً وتخشى من هبوط حاد مؤقت في السوق، فتشتري عقد Put لتحديد حد أقصى للخسارة مع الاحتفاظ بإمكانية الربح غير المحدود عند الصعود.
+                        </p>
+                    </div>
+
+                    <div class="relative w-full h-56">
+                        <canvas id="stratProtectivePutChart"></canvas>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-center text-xs">
+                        <div class="p-2 rounded-xl bg-navy-950">
+                            <span class="text-[10px] text-slate-400 block">نقطة التعادل</span>
+                            <strong id="pp-be" class="text-amber-400">$103.76</strong>
+                        </div>
+                        <div class="p-2 rounded-xl bg-navy-950">
+                            <span class="text-[10px] text-slate-400 block">أقصى ربح</span>
+                            <strong class="text-emerald-400">مفتوح (∞)</strong>
+                        </div>
+                        <div class="p-2 rounded-xl bg-navy-950">
+                            <span class="text-[10px] text-slate-400 block">أقصى خسارة</span>
+                            <strong id="pp-loss" class="text-rose-400">-$376</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strategy 2: Covered Call -->
+                <div class="glass-card rounded-2xl p-6 border-t-4 border-t-amber-500 flex flex-col justify-between space-y-5">
+                    <div class="space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] font-bold text-amber-400 uppercase">2. تعزيز العائد (Income Generation)</span>
+                                <h3 class="text-lg sm:text-xl font-extrabold text-white">استراتيجية البيع المغطى (Covered Call)</h3>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 text-xs font-bold whitespace-nowrap">توليد دخل دوري</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            <strong>متى تُستخدم؟</strong> في الأسواق العرضية أو المستقرة؛ حيث يمتلك المستثمر السهم ويبيع عليه خيار Call لتحصيل العلاوة كدخل إضافي يخفض تكلفة الشراء.
+                        </p>
+                    </div>
+
+                    <div class="relative w-full h-56">
+                        <canvas id="stratCoveredCallChart"></canvas>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-center text-xs">
+                        <div class="p-2 rounded-xl bg-navy-950">
+                            <span class="text-[10px] text-slate-400 block">نقطة التعادل</span>
+                            <strong id="cc-be" class="text-amber-400">$96.24</strong>
+                        </div>
+                        <div class="p-2 rounded-xl bg-navy-950">
+                            <span class="text-[10px] text-slate-400 block">أقصى ربح</span>
+                            <strong id="cc-profit" class="text-emerald-400">+$376</strong>
+                        </div>
+                        <div class="p-2 rounded-xl bg-navy-950">
+                            <span class="text-[10px] text-slate-400 block">أقصى خسارة</span>
+                            <strong id="cc-loss" class="text-rose-400">هبوط السهم - العلاوة</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strategy 3: Long Straddle -->
+                <div class="glass-card rounded-2xl p-6 border-t-4 border-t-purple-500 flex flex-col justify-between space-y-5">
+                    <div class="space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] font-bold text-purple-400 uppercase">3. تداول التقلبات (Volatility Trading)</span>
+                                <h3 class="text-lg sm:text-xl font-extrabold text-white">استراتيجية التذبذب المزدوج (Long Straddle)</h3>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-300 text-xs font-bold whitespace-nowrap">الربح من الانفجار السعري</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            <strong>متى تُستخدم؟</strong> قبل إعلانات الأرباح أو القرارات الاقتصادية الكبرى عندما تتوقع حركة سعرية عنيفة صعوداً أو هبوطاً دون الجزم بالاتجاه (شراء Call + شراء Put معاً).
+                        </p>
+                    </div>
+
+                    <div class="relative w-full h-56">
+                        <canvas id="stratStraddleChart"></canvas>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-center text-xs">
+                        <div class="p-2 rounded-xl bg-navy-950">
+                            <span class="text-[10px] text-slate-400 block">نقطتا التعادل</span>
+                            <strong id="st-be" class="text-amber-400">$92.5 / $107.5</strong>
+                        </div>
+                        <div class="p-2 rounded-xl bg-navy-950">
+                            <span class="text-[10px] text-slate-400 block">أقصى ربح</span>
+                            <strong class="text-emerald-400">مفتوح بالاتجاهين</strong>
+                        </div>
+                        <div class="p-2 rounded-xl bg-navy-950">
+                            <span class="text-[10px] text-slate-400 block">أقصى خسارة</span>
+                            <strong id="st-loss" class="text-rose-400">-$752</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strategy 4: Bull Call Spread -->
+                <div class="glass-card rounded-2xl p-6 border-t-4 border-t-sky-500 flex flex-col justify-between space-y-5">
+                    <div class="space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-[11px] font-bold text-sky-400 uppercase">4. فروق الأسعار (Vertical Spreads)</span>
+                                <h3 class="text-lg sm:text-xl font-extrabold text-white">استراتيجية الفارق الصعودي (Bull Call Spread)</h3>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 text-xs font-bold whitespace-nowrap">تقليل تكلفة الدخول</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            <strong>متى تُستخدم؟</strong> عند توقع صعود معتدل للسهم؛ فتشتري خيار Call بسعر تنفيذ منخفض (K₁) وتبيع خيار Call بسعر تنفيذ أعلى (K₂) لتقليل صافي العلاوة المدفوعة.
+                        </p>
+                    </div>
+
+                    <div class="relative w-full h-56">
+                        <canvas id="stratBullSpreadChart"></canvas>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-center text-xs">
+                        <div class="p-2 rounded-xl bg-navy-950">
+                            <span class="text-[10px] text-slate-400 block">نقطة التعادل</span>
+                            <strong id="bs-be" class="text-amber-400">$102.20</strong>
+                        </div>
+                        <div class="p-2 rounded-xl bg-navy-950">
+                            <span class="text-[10px] text-slate-400 block">أقصى ربح</span>
+                            <strong id="bs-profit" class="text-emerald-400">+$780</strong>
+                        </div>
+                        <div class="p-2 rounded-xl bg-navy-950">
+                            <span class="text-[10px] text-slate-400 block">أقصى خسارة</span>
+                            <strong id="bs-loss" class="text-rose-400">-$220</strong>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-navy-950/90 py-8 text-center text-xs text-slate-400">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p>منصة <strong class="text-white">تحليل عقود الخيارات وتطبيقاتها الاستثمارية</strong> — للأغراض التعليمية والتحليل الكمي.</p>
+            <button onclick="openSourceModal()" class="text-amber-400 hover:underline font-bold">عرض ونسخ الكود المصدري الكامل (HTML/CSS/JS)</button>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- SOURCE CODE VIEWER & COPY MODAL                           -->
+    <!-- ========================================================= -->
+    <div id="sourceModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl w-full max-w-4xl max-h-[86vh] flex flex-col border border-slate-700 overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between bg-navy-950">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="file-code-2" class="w-5 h-5 text-amber-400"></i>
+                    <h3 class="text-sm sm:text-base font-extrabold text-white">الكود المصدري الكامل للموقع (HTML + CSS + JavaScript)</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="copySourceCode()" id="copySourceBtn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-extrabold text-xs flex items-center gap-1.5 transition">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span>نسخ الكود بالكامل</span>
+                    </button>
+                    <button onclick="closeSourceModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="p-4 overflow-auto bg-[#04070f] flex-1" dir="ltr">
+                <pre id="sourceCodeText" class="text-xs font-mono text-emerald-300 whitespace-pre-wrap break-all"></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT: BLACK-SCHOLES ENGINE, GREEKS & CHARTS         -->
+    <!-- ========================================================= -->
+    <script>
+        lucide.createIcons();
+
+        // Global Chart.js Styling
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.font.family = 'Cairo, Tajawal, sans-serif';
+        Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(6, 9, 19, 0.95)';
+        Chart.defaults.plugins.tooltip.titleColor = '#fbbf24';
+        Chart.defaults.plugins.tooltip.bodyColor = '#f8fafc';
+        Chart.defaults.plugins.tooltip.borderColor = 'rgba(255, 255, 255, 0.12)';
+        Chart.defaults.plugins.tooltip.borderWidth = 1;
+        Chart.defaults.plugins.tooltip.padding = 10;
+        Chart.defaults.plugins.tooltip.cornerRadius = 10;
+
+        // Zero-Line Reference Plugin
+        const zeroAxisPlugin = {
+            id: 'zeroAxisPlugin',
+            beforeDatasetsDraw(chart) {
+                const { ctx, chartArea: { left, right }, scales: { y } } = chart;
+                if (!y) return;
+                const yZero = y.getPixelForValue(0);
+                if (yZero >= chart.chartArea.top && yZero <= chart.chartArea.bottom) {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.moveTo(left, yZero);
+                    ctx.lineTo(right, yZero);
+                    ctx.lineWidth = 1.4;
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+                    ctx.setLineDash([5, 5]);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+        };
+        Chart.register(zeroAxisPlugin);
+
+        // State Variables
+        let simOptionType = 'call';
+        let simSide = 'long';
+
+        // Chart Instances
+        let simChart = null;
+        let ppChart = null;
+        let ccChart = null;
+        let stChart = null;
+        let bsChart = null;
+
+        // Mathematical Helpers: Standard Normal PDF & CDF
+        function normPDF(x) {
+            return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
+        }
+
+        function normCDF(x) {
+            const t = 1 / (1 + 0.2316419 * Math.abs(x));
+            const d = 0.3989423 * Math.exp(-x * x / 2);
+            let prob = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+            if (x > 0) prob = 1 - prob;
+            return prob;
+        }
+
+        // Complete Black-Scholes Pricing & Greeks Calculator
+        function calculateBlackScholes(type, S, K, T, r, sigma) {
+            if (T <= 0.0001) {
+                const intrinsic = type === 'call' ? Math.max(0, S - K) : Math.max(0, K - S);
+                return {
+                    price: intrinsic,
+                    delta: type === 'call' ? (S > K ? 1 : 0) : (S < K ? -1 : 0),
+                    gamma: 0,
+                    theta: 0,
+                    vega: 0
+                };
+            }
+
+            const sqrtT = Math.sqrt(T);
+            const d1 = (Math.log(S / K) + (r + 0.5 * sigma * sigma) * T) / (sigma * sqrtT);
+            const d2 = d1 - sigma * sqrtT;
+
+            let price, delta, theta;
+            const gamma = normPDF(d1) / (S * sigma * sqrtT);
+            const vega = (S * normPDF(d1) * sqrtT) / 100; // per 1% volatility change
+
+            if (type === 'call') {
+                price = S * normCDF(d1) - K * Math.exp(-r * T) * normCDF(d2);
+                delta = normCDF(d1);
+                theta = (-(S * normPDF(d1) * sigma) / (2 * sqrtT) - r * K * Math.exp(-r * T) * normCDF(d2)) / 365;
+            } else {
+                price = K * Math.exp(-r * T) * normCDF(-d2) - S * normCDF(-d1);
+                delta = normCDF(d1) - 1;
+                theta = (-(S * normPDF(d1) * sigma) / (2 * sqrtT) + r * K * Math.exp(-r * T) * normCDF(-d2)) / 365;
+            }
+
+            return { price, delta, gamma, theta, vega };
+        }
+
+        // Initialize All Charts
+        function initCharts() {
+            const profitLossFill = {
+                target: 'origin',
+                above: 'rgba(16, 185, 129, 0.24)',
+                below: 'rgba(244, 63, 94, 0.24)'
+            };
+
+            // 1. Main Simulator Payoff Chart
+            simChart = new Chart(document.getElementById('simulatorPayoffChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'صافي الربح/الخسارة عند الانتهاء (T=0)',
+                            data: [],
+                            borderColor: '#10b981',
+                            borderWidth: 3,
+                            fill: profitLossFill,
+                            pointRadius: 0,
+                            pointHoverRadius: 5,
+                            tension: 0
+                        },
+                        {
+                            label: 'الربح/الخسارة النظري الحالي (قبل الانتهاء)',
+                            data: [],
+                            borderColor: '#fbbf24',
+                            borderWidth: 2.2,
+                            borderDash: [6, 4],
+                            pointRadius: 0,
+                            pointHoverRadius: 4,
+                            tension: 0.25
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { color: '#e2e8f0', font: { size: 11, weight: 'bold' } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: (items) => `سعر السهم عند الانتهاء: $${items[0].label}`,
+                                label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y >= 0 ? '+' : ''}$${Math.round(ctx.parsed.y).toLocaleString('en-US')}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { callback: function(v, idx) { return idx % 4 === 0 ? '$' + this.getLabelForValue(v) : ''; } }
+                        },
+                        y: {
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { callback: (val) => (val >= 0 ? '+' : '') + '$' + val.toLocaleString('en-US') }
+                        }
+                    }
+                }
+            });
+
+            // Helper for Strategy Mini Charts
+            const buildStrategyChart = (canvasId, mainLabel, mainColor, compareLabel) => {
+                const datasets = [
+                    {
+                        label: mainLabel,
+                        data: [],
+                        borderColor: mainColor,
+                        borderWidth: 3,
+                        fill: profitLossFill,
+                        pointRadius: 0,
+                        tension: 0
+                    }
+                ];
+                if (compareLabel) {
+                    datasets.push({
+                        label: compareLabel,
+                        data: [],
+                        borderColor: '#64748b',
+                        borderWidth: 1.8,
+                        borderDash: [5, 5],
+                        pointRadius: 0,
+                        tension: 0
+                    });
+                }
+
+                return new Chart(document.getElementById(canvasId).getContext('2d'), {
+                    type: 'line',
+                    data: { labels: [], datasets },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { boxWidth: 12, color: '#cbd5e1', font: { size: 10, weight: 'bold' } }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    title: (items) => `سعر السهم: $${items[0].label}`,
+                                    label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y >= 0 ? '+' : ''}$${Math.round(ctx.parsed.y).toLocaleString('en-US')}`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { callback: function(v, idx) { return idx % 5 === 0 ? '$' + this.getLabelForValue(v) : ''; } }
+                            },
+                            y: {
+                                grid: { color: 'rgba(255,255,255,0.05)' },
+                                ticks: { callback: (val) => (val >= 0 ? '+' : '') + '$' + val }
+                            }
+                        }
+                    }
+                });
+            };
+
+            ppChart = buildStrategyChart('stratProtectivePutChart', 'محفظة محمية (Protective Put)', '#10b981', 'سهم بدون تحوط');
+            ccChart = buildStrategyChart('stratCoveredCallChart', 'عائد Covered Call', '#f59e0b', 'حيازة السهم فقط');
+            stChart = buildStrategyChart('stratStraddleChart', 'صافي عائد Long Straddle', '#c084fc', null);
+            bsChart = buildStrategyChart('stratBullSpreadChart', 'صافي عائد Bull Call Spread', '#38bdf8', null);
+
+            updateSimulator();
+        }
+
+        // Update Simulator & All Strategy Charts
+        function updateSimulator() {
+            const S = parseFloat(document.getElementById('in-s').value);
+            const K = parseFloat(document.getElementById('in-k').value);
+            const days = parseFloat(document.getElementById('in-t').value);
+            const volPct = parseFloat(document.getElementById('in-v').value);
+            const ratePct = parseFloat(document.getElementById('in-r').value);
+
+            const T = days / 365;
+            const sigma = volPct / 100;
+            const r = ratePct / 100;
+
+            // Update Slider Labels
+            document.getElementById('val-s').textContent = `$${S.toFixed(2)}`;
+            document.getElementById('val-k').textContent = `$${K.toFixed(2)}`;
+            document.getElementById('val-t').textContent = `${days} يوم`;
+            document.getElementById('val-v').textContent = `${volPct}%`;
+            document.getElementById('val-r').textContent = `${ratePct.toFixed(1)}%`;
+
+            // Calculate Call & Put Fair Values
+            const callBS = calculateBlackScholes('call', S, K, T, r, sigma);
+            const putBS = calculateBlackScholes('put', S, K, T, r, sigma);
+            const activeBS = simOptionType === 'call' ? callBS : putBS;
+            const sign = simSide === 'long' ? 1 : -1;
+
+            // Update Fair Price & Greeks
+            document.getElementById('res-price').textContent = `$${activeBS.price.toFixed(2)}`;
+            document.getElementById('res-delta').textContent = (activeBS.delta * sign).toFixed(3);
+            document.getElementById('res-gamma').textContent = (activeBS.gamma * sign).toFixed(4);
+            document.getElementById('res-theta').textContent = (activeBS.theta * sign).toFixed(3);
+            document.getElementById('res-vega').textContent = (activeBS.vega * sign).toFixed(3);
+
+            // Moneyness Badge
+            const mEl = document.getElementById('res-moneyness');
+            if (Math.abs(S - K) < 0.5) {
+                mEl.textContent = 'At-The-Money (ATM)';
+                mEl.className = 'text-[11px] font-bold text-amber-400';
+            } else if ((simOptionType === 'call' && S > K) || (simOptionType === 'put' && S < K)) {
+                mEl.textContent = 'In-The-Money (ITM)';
+                mEl.className = 'text-[11px] font-bold text-emerald-400';
+            } else {
+                mEl.textContent = 'Out-Of-The-Money (OTM)';
+                mEl.className = 'text-[11px] font-bold text-rose-400';
+            }
+
+            // Breakeven & Max Loss (Contract Multiplier = 100)
+            const mult = 100;
+            const breakeven = simOptionType === 'call' ? K + activeBS.price : Math.max(0, K - activeBS.price);
+            document.getElementById('sim-breakeven').textContent = `$${breakeven.toFixed(2)}`;
+
+            if (simSide === 'long') {
+                document.getElementById('sim-maxloss').textContent = `-$${Math.round(activeBS.price * mult).toLocaleString('en-US')}`;
+            } else {
+                document.getElementById('sim-maxloss').textContent = simOptionType === 'call' ? 'غير محدودة (∞)' : `-$${Math.round((K - activeBS.price) * mult).toLocaleString('en-US')}`;
+            }
+
+            // Generate Price Range around K
+            const minP = Math.max(20, Math.round(K - 35));
+            const maxP = Math.round(K + 35);
+            const prices = [];
+            for (let p = minP; p <= maxP; p += 2) {
+                prices.push(p);
+            }
+
+            // Update Simulator Chart Curves
+            simChart.data.labels = prices;
+            simChart.data.datasets[0].data = prices.map(p => {
+                const intrinsic = simOptionType === 'call' ? Math.max(0, p - K) : Math.max(0, K - p);
+                return sign * (intrinsic - activeBS.price) * mult;
+            });
+            simChart.data.datasets[1].data = prices.map(p => {
+                const currentVal = calculateBlackScholes(simOptionType, p, K, T, r, sigma).price;
+                return sign * (currentVal - activeBS.price) * mult;
+            });
+            simChart.update('none');
+
+            // Update the 4 Strategy Charts dynamically using K, callBS.price, putBS.price
+            updateStrategyCharts(prices, K, callBS.price, putBS.price, T, r, sigma, mult);
+        }
+
+        function updateStrategyCharts(prices, K, callPrem, putPrem, T, r, sigma, mult) {
+            // 1. Protective Put: Own Stock at K + Long Put at K
+            ppChart.data.labels = prices;
+            ppChart.data.datasets[0].data = prices.map(p => ((p - K) + Math.max(0, K - p) - putPrem) * mult);
+            ppChart.data.datasets[1].data = prices.map(p => (p - K) * mult);
+            ppChart.update('none');
+            document.getElementById('pp-be').textContent = `$${(K + putPrem).toFixed(2)}`;
+            document.getElementById('pp-loss').textContent = `-$${Math.round(putPrem * mult).toLocaleString('en-US')}`;
+
+            // 2. Covered Call: Own Stock at K + Short Call at K
+            ccChart.data.labels = prices;
+            ccChart.data.datasets[0].data = prices.map(p => ((p - K) - Math.max(0, p - K) + callPrem) * mult);
+            ccChart.data.datasets[1].data = prices.map(p => (p - K) * mult);
+            ccChart.update('none');
+            document.getElementById('cc-be').textContent = `$${Math.max(0, K - callPrem).toFixed(2)}`;
+            document.getElementById('cc-profit').textContent = `+$${Math.round(callPrem * mult).toLocaleString('en-US')}`;
+
+            // 3. Long Straddle: Long Call at K + Long Put at K
+            const totalStraddleCost = callPrem + putPrem;
+            stChart.data.labels = prices;
+            stChart.data.datasets[0].data = prices.map(p => (Math.max(0, p - K) + Math.max(0, K - p) - totalStraddleCost) * mult);
+            stChart.update('none');
+            document.getElementById('st-be').textContent = `$${Math.max(0, K - totalStraddleCost).toFixed(1)} / $${(K + totalStraddleCost).toFixed(1)}`;
+            document.getElementById('st-loss').textContent = `-$${Math.round(totalStraddleCost * mult).toLocaleString('en-US')}`;
+
+            // 4. Bull Call Spread: Long Call at K + Short Call at K + 10
+            const K2 = K + 10;
+            const callK2Prem = calculateBlackScholes('call', K, K2, T, r, sigma).price;
+            const netDebit = Math.max(0.5, callPrem - callK2Prem);
+            const maxSpreadProfit = (K2 - K) - netDebit;
+
+            bsChart.data.labels = prices;
+            bsChart.data.datasets[0].data = prices.map(p => (Math.max(0, p - K) - Math.max(0, p - K2) - netDebit) * mult);
+            bsChart.update('none');
+            document.getElementById('bs-be').textContent = `$${(K + netDebit).toFixed(2)}`;
+            document.getElementById('bs-profit').textContent = `+$${Math.round(maxSpreadProfit * mult).toLocaleString('en-US')}`;
+            document.getElementById('bs-loss').textContent = `-$${Math.round(netDebit * mult).toLocaleString('en-US')}`;
+        }
+
+        // Toggle Call / Put
+        function setSimOptionType(type) {
+            simOptionType = type;
+            const btnCall = document.getElementById('btn-sim-call');
+            const btnPut = document.getElementById('btn-sim-put');
+            if (type === 'call') {
+                btnCall.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-navy-950 transition';
+                btnPut.className = 'px-4 py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white transition';
+            } else {
+                btnPut.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-rose-500 text-white transition';
+                btnCall.className = 'px-4 py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white transition';
+            }
+            updateSimulator();
+        }
+
+        // Toggle Long / Short
+        function setSimSide(side) {
+            simSide = side;
+            const btnLong = document.getElementById('btn-sim-long');
+            const btnShort = document.getElementById('btn-sim-short');
+            if (side === 'long') {
+                btnLong.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-navy-950 transition';
+                btnShort.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white transition';
+            } else {
+                btnShort.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-purple-500 text-white transition';
+                btnLong.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white transition';
+            }
+            updateSimulator();
+        }
+
+        function resetSimulator() {
+            document.getElementById('in-s').value = 100;
+            document.getElementById('in-k').value = 100;
+            document.getElementById('in-t').value = 45;
+            document.getElementById('in-v').value = 25;
+            document.getElementById('in-r').value = 5;
+            setSimOptionType('call');
+            setSimSide('long');
+        }
+
+        function toggleMobileNav() {
+            document.getElementById('mobileNav').classList.toggle('hidden');
+        }
+
+        // Source Code Modal Functions
+        function openSourceModal() {
+            const fullSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            document.getElementById('sourceCodeText').textContent = fullSource;
+            document.getElementById('sourceModal').classList.remove('hidden');
+        }
+
+        function closeSourceModal() {
+            document.getElementById('sourceModal').classList.add('hidden');
+        }
+
+        function copySourceCode() {
+            const code = document.getElementById('sourceCodeText').textContent;
+            const tempArea = document.createElement('textarea');
+            tempArea.value = code;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+
+            const btn = document.getElementById('copySourceBtn');
+            btn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i><span>تم نسخ الكود بنجاح!</span>';
+            lucide.createIcons();
+            setTimeout(() => {
+                btn.innerHTML = '<i data-lucide="copy" class="w-4 h-4"></i><span>نسخ الكود بالكامل</span>';
+                lucide.createIcons();
+            }, 2200);
+        }
+
+        // Boot Application
+        window.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+        });
+    </script>
+</body>
+</html>https://github.com/aa83736637-pixel/aa.2.git
